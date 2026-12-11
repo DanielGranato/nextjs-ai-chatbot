@@ -1,31 +1,26 @@
 'use client';
 
+import { useChat } from '@ai-sdk/react';
+import { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import ChatBubble from '../ChatBubble';
 import { ChatForm } from '../ChatForm';
 import { ChatHeader } from '../ChatHeader';
 import styles from './container.module.css';
 
-// Mensagens fixas só para validar o visual. Na aula do useChat serão substituídas.
-const messages = [
-  { id: 1, message: 'Estou aqui para ajudar na escolha do seu vídeo.', isUser: false },
-  { id: 2, message: 'Para começar, qual sua faixa etária?', isUser: false },
-  { id: 3, message: '25', isUser: true },
-  {
-    id: 4,
-    message: `Escolha um dos temas listados abaixo:
-- Saúde
-- Viagem
-- Economia
-- Alimentação
-- Esporte
-- Humor
-- Programação`,
-    isUser: false,
-  },
-  { id: 5, message: 'Programação', isUser: true },
-];
-
 export const ChatContainer = () => {
+  const { messages, sendMessage } = useChat();
+  const [input, setInput] = useState('');
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setInput(e.target.value);
+  };
+
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    sendMessage({ text: input });
+    setInput('');
+  };
+
   return (
     <section className={styles.container}>
       <ChatHeader />
@@ -33,13 +28,17 @@ export const ChatContainer = () => {
         {messages.map((msg) => (
           <ChatBubble
             key={msg.id}
-            message={msg.message}
-            isUser={msg.isUser}
+            message={msg.parts.map((part) => (part.type === 'text' ? part.text : '')).join('')}
+            isUser={msg.role === 'user'}
             onRemove={() => console.log('remove message', msg.id)}
           />
         ))}
       </div>
-      <ChatForm />
+      <ChatForm
+                input={input}
+                handleInputChange={handleInputChange}
+                handleSubmit={handleSubmit}
+            />
     </section>
   );
 };
