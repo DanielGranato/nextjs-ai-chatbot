@@ -6,8 +6,31 @@ import {
   toUIMessageStream,
   type UIMessage,
 } from 'ai';
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+// Só ativa o limite quando as chaves do Upstash estiverem configuradas.
+const ratelimit =
+  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+    ? new Ratelimit({
+        redis: Redis.fromEnv(),
+        limiter: Ratelimit.slidingWindow(5, '60 s'),
+        prefix: 'ratelimit:chat',
+      })
+    : null;
 
 export async function POST(req: Request) {
+  if (ratelimit) {
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '127.0.0.1';
+    const { success } = await ratelimit.limit(ip);
+
+    if (!success) {
+      return new Response('Muitas mensagens em pouco tempo. Aguarde um instante e tente de novo.', {
+        status: 429,
+      });
+    }
+  }
+
   const { messages }: { messages: UIMessage[] } = await req.json();
 
   const result = streamText({
