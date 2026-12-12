@@ -6,9 +6,13 @@ import ChatBubble from '../ChatBubble';
 import { ChatForm } from '../ChatForm';
 import { ChatHeader } from '../ChatHeader';
 import styles from './container.module.css';
+import { Loader } from '../Loader';
+import { RetryButton } from '../RetryButton';
+import { IconStop } from '../Icons';
+import Button from '../Button';
 
 export const ChatContainer = () => {
-  const { messages, sendMessage } = useChat();
+  const { messages, sendMessage, status, stop } = useChat();
   const [input, setInput] = useState('');
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -20,6 +24,8 @@ export const ChatContainer = () => {
     sendMessage({ text: input });
     setInput('');
   };
+
+  const isLoading = status === 'submitted' || status === 'streaming';
 
   return (
     <section className={styles.container}>
@@ -34,6 +40,12 @@ export const ChatContainer = () => {
           />
         ))}
       </div>
+      {isLoading && <div>
+          <Loader />
+          <Button variant='danger' onClick={stop} >
+                <IconStop /> parar
+          </Button>
+      </div>}
       <ChatForm
                 input={input}
                 handleInputChange={handleInputChange}
