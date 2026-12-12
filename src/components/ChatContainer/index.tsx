@@ -12,7 +12,7 @@ import { IconStop } from '../Icons';
 import Button from '../Button';
 
 export const ChatContainer = () => {
-  const { messages, sendMessage, status, stop } = useChat();
+  const { messages, sendMessage, status, stop, setMessages, regenerate } = useChat();
   const [input, setInput] = useState('');
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +36,7 @@ export const ChatContainer = () => {
             key={msg.id}
             message={msg.parts.map((part) => (part.type === 'text' ? part.text : '')).join('')}
             isUser={msg.role === 'user'}
-            onRemove={() => console.log('remove message', msg.id)}
+            onRemove={() => setMessages((prev) => prev.filter((m) => m.id !== msg.id))}
           />
         ))}
       </div>
@@ -46,6 +46,7 @@ export const ChatContainer = () => {
                 <IconStop /> parar
           </Button>
       </div>}
+      {(!isLoading && messages.length > 0) && <RetryButton onClick={() => regenerate()} />}
       <ChatForm
                 input={input}
                 handleInputChange={handleInputChange}
