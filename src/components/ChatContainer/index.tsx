@@ -12,7 +12,7 @@ import { IconStop } from '../Icons';
 import Button from '../Button';
 
 export const ChatContainer = () => {
-  const { messages, sendMessage, status, stop, setMessages, regenerate } = useChat();
+  const { messages, sendMessage, status, stop, setMessages, regenerate, error } = useChat();
   const [input, setInput] = useState('');
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -46,6 +46,7 @@ export const ChatContainer = () => {
                 <IconStop /> parar
           </Button>
       </div>}
+      {error && <p>Ops! Alguma coisa deu errado!</p>}
       {(!isLoading && messages.length > 0) && <RetryButton onClick={() => regenerate()} />}
       <ChatForm
                 input={input}
